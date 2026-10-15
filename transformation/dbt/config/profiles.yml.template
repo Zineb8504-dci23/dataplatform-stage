@@ -1,0 +1,32 @@
+dataplatform:
+  target: ${DBT_TARGET}
+  outputs:
+    postgres:
+      type: postgres
+      host: postgres
+      user: postgres
+      password: '@@Azedhrp1226'
+      port: 5432
+      dbname: dataplatform
+      schema: bronze
+      threads: 4
+
+    dev:
+      type: spark
+      method: session
+      schema: default
+      host: localhost
+      threads: 2
+      server_side_parameters:
+        spark.master: "${SPARK_MASTER_URL}"
+        spark.app.name: "dbt-dataplatform"
+        spark.sql.warehouse.dir: "s3a://${LAKE_SILVER_BUCKET}/warehouse"
+        spark.hadoop.fs.s3a.impl: "org.apache.hadoop.fs.s3a.S3AFileSystem"
+        spark.hadoop.fs.s3a.endpoint: "${MINIO_ENDPOINT}"
+        spark.hadoop.fs.s3a.access.key: "${MINIO_ACCESS_KEY}"
+        spark.hadoop.fs.s3a.secret.key: "${MINIO_SECRET_KEY}"
+        spark.hadoop.fs.s3a.path.style.access: "true"
+        spark.hadoop.fs.s3a.connection.ssl.enabled: "false"
+        spark.hadoop.fs.s3a.aws.credentials.provider: "org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider"
+        spark.jars: "/opt/dbt/jars/hadoop-aws-3.3.4.jar,/opt/dbt/jars/aws-java-sdk-bundle-1.11.1026.jar"
+     

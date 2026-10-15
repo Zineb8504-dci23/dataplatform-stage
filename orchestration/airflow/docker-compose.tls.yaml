@@ -1,0 +1,17 @@
+# TLS : HTTPS natif port 8085 — HTTP désactivé
+services:
+  airflow-webserver:
+    user: "0"
+    environment:
+      AIRFLOW__WEBSERVER__BASE_URL: https://localhost:8085
+    entrypoint: ["/bin/bash", "-c", "sed 's/\\r$//' /opt/airflow/scripts/webserver-tls.sh | bash -s"]
+    volumes:
+      - ./scripts/webserver-tls.sh:/opt/airflow/scripts/webserver-tls.sh:ro
+      - ../../security/tls/certs/platform.crt:/certs-src/platform.crt:ro
+      - ../../security/tls/certs/platform.key:/certs-src/platform.key:ro
+    healthcheck:
+      test: ["CMD", "curl", "-sfk", "https://localhost:8080/health"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s

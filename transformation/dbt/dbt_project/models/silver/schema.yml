@@ -1,0 +1,66 @@
+version: 2
+models:
+  - name: int_customers
+    description: "Customers nettoyés — couche Silver"
+    columns:
+      - name: id
+        tests:
+          - unique
+          - not_null
+      - name: email
+        tests:
+          - unique
+          - not_null
+      - name: _dbt_loaded_at
+        tests:
+          - not_null
+  - name: int_tab_test
+    description: "Données test nettoyées — couche Silver"
+    columns:
+      - name: id
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_forecasts
+    description: "Table de faits des prévisions de ventes — couche Silver"
+    columns:
+      - name: unique_id
+        tests:
+          - not_null
+      - name: date_id
+        tests:
+          - not_null
+      - name: article_id
+        tests:
+          - not_null
+      - name: usine_id
+        tests:
+          - not_null
+      - name: forecast_qty
+        tests:
+          - not_null
+
+  - name: dim_article
+    description: "Dimension article — couche Silver"
+    columns:
+      - name: article_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_usine
+    description: "Dimension usine — couche Silver"
+    columns:
+      - name: usine_id
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_calendrier
+    description: "Dimension calendrier — couche Silver"
+    columns:
+      - name: date_id
+        tests:
+          - unique
+          - not_null

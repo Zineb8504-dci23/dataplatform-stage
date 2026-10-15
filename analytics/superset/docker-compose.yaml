@@ -1,0 +1,56 @@
+services:
+  superset:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dataplatform/superset:4.0.2
+    container_name: superset
+    env_file:
+      - .env
+    environment:
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+      TRINO_SQLALCHEMY_URI: trino://trino:8080/minio/gold
+    ports:
+      - "8089:8088"
+    volumes:
+      - ./config/superset_config.py:/app/pythonpath/superset_config.py:ro
+      - superset_home:/app/superset_home
+    networks:
+      - dataplatform
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+    command: ["/usr/bin/run-server.sh"]
+
+  superset-init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dataplatform/superset:4.0.2
+    container_name: superset-init
+    env_file:
+      - .env
+    environment:
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+      TRINO_SQLALCHEMY_URI: trino://trino:8080/minio/gold
+    volumes:
+      - ./config/superset_config.py:/app/pythonpath/superset_config.py:ro
+    networks:
+      - dataplatform
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        superset db upgrade
+        superset fab create-admin --username admin --firstname Admin --lastname Dataplatform --email admin@dataplatform.local --password admin || true
+        superset init
+        superset set-database-uri -d "Trino MinIO Gold" -u "trino://trino:8080/minio/gold" -s || true
+        echo Superset initialized
+
+volumes:
+  superset_home:
+
+networks:
+  dataplatform:
+    external: true
+    name: dataplatform_network

@@ -1,0 +1,31 @@
+# TLS : HTTPS natif port 8089 — HTTP désactivé
+services:
+  superset:
+    user: root
+    environment:
+      TRINO_SQLALCHEMY_URI: "trino://trino:trino2026@trino:8080/minio/gold?verify=false"
+    command:
+      - /bin/bash
+      - -c
+      - |
+        mkdir -p /tmp/dataplatform-tls
+        cp /certs-src/platform.crt /certs-src/platform.key /tmp/dataplatform-tls/
+        chmod a+r /tmp/dataplatform-tls/*
+        chown -R superset:superset /tmp/dataplatform-tls
+        exec runuser -u superset -- /app/scripts/run-server-tls.sh
+    volumes:
+      - ../../security/tls/certs/platform.crt:/certs-src/platform.crt:ro
+      - ../../security/tls/certs/platform.key:/certs-src/platform.key:ro
+
+  superset-init:
+    environment:
+      TRINO_SQLALCHEMY_URI: "trino://trino:trino2026@trino:8080/minio/gold?verify=false"
+    command:
+      - |
+        set -e
+        superset db upgrade
+        superset fab create-admin --username admin --firstname Admin --lastname Dataplatform --email admin@dataplatform.local --password admin || true
+        superset init
+        superset set-database-uri -d "Trino MinIO Gold" -u "trino://trino:trino2026@trino:8080/minio/gold?verify=false" -s || true
+        python /app/scripts/configure_trino_database.py
+        echo Superset initialized TLS

@@ -1,0 +1,18 @@
+
+# Logs Airflow
+orchestration/airflow/logs/
+**/logs/
+
+# Fichiers générés par dbt
+**/target/
+**/dbt_project/logs/
+**/metastore_db/
+**/derby.log
+
+# Fichiers locaux et secrets
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.vscode/

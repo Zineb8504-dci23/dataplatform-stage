@@ -1,0 +1,13 @@
+# Réseau Docker partagé par tous les services de la Data Platform.
+# Démarrer en premier : docker compose -f shared/network/docker-compose.yaml up -d
+services:
+  network-init:
+    image: alpine:3.20
+    command: ["sh", "-c", "echo 'dataplatform_network ready'"]
+    networks:
+      - dataplatform
+
+networks:
+  dataplatform:
+    name: dataplatform_network
+    driver: bridge

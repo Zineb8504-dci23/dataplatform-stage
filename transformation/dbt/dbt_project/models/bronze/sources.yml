@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: bronze
+    tables:
+      - name: raw_forecasts
+        description: "Table brute des prévisions de ventes, chargée depuis le CSV source"
